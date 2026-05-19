@@ -1,22 +1,35 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Guardian AI - Family Safety Platform API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: children
+    description: Children management
+  - name: devices
+    description: Smart bracelet devices
+  - name: alerts
+    description: SOS alerts and danger events
+  - name: locations
+    description: Location history and tracking
+  - name: geofences
+    description: Safe zone geofences
+  - name: contacts
+    description: Emergency contacts
+  - name: dashboard
+    description: Dashboard summaries and analytics
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +37,518 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ─── Children ────────────────────────────────────────────────
+  /children:
+    get:
+      operationId: listChildren
+      tags: [children]
+      summary: List all children
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Child"
+    post:
+      operationId: createChild
+      tags: [children]
+      summary: Add a child profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChildInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Child"
+
+  /children/{id}:
+    get:
+      operationId: getChild
+      tags: [children]
+      summary: Get child by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Child"
+    patch:
+      operationId: updateChild
+      tags: [children]
+      summary: Update child profile
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChildUpdate"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Child"
+    delete:
+      operationId: deleteChild
+      tags: [children]
+      summary: Delete child profile
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ─── Devices ─────────────────────────────────────────────────
+  /devices:
+    get:
+      operationId: listDevices
+      tags: [devices]
+      summary: List all smart bracelets
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Device"
+    post:
+      operationId: createDevice
+      tags: [devices]
+      summary: Register a new bracelet
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeviceInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Device"
+
+  /devices/{id}:
+    get:
+      operationId: getDevice
+      tags: [devices]
+      summary: Get device by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Device"
+    patch:
+      operationId: updateDevice
+      tags: [devices]
+      summary: Update device data (IoT push)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeviceUpdate"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Device"
+
+  /devices/{id}/telemetry:
+    post:
+      operationId: pushTelemetry
+      tags: [devices]
+      summary: Push sensor telemetry from bracelet
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TelemetryInput"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TelemetryResult"
+
+  # ─── Alerts ──────────────────────────────────────────────────
+  /alerts:
+    get:
+      operationId: listAlerts
+      tags: [alerts]
+      summary: List alerts
+      parameters:
+        - name: childId
+          in: query
+          schema:
+            type: ["integer", "null"]
+        - name: status
+          in: query
+          schema:
+            type: ["string", "null"]
+            enum: [active, acknowledged, resolved, null]
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Alert"
+    post:
+      operationId: createAlert
+      tags: [alerts]
+      summary: Trigger a manual SOS alert
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AlertInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Alert"
+
+  /alerts/{id}:
+    get:
+      operationId: getAlert
+      tags: [alerts]
+      summary: Get alert by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Alert"
+    patch:
+      operationId: updateAlert
+      tags: [alerts]
+      summary: Update alert status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AlertUpdate"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Alert"
+
+  # ─── Locations ───────────────────────────────────────────────
+  /locations:
+    get:
+      operationId: listLocations
+      tags: [locations]
+      summary: Get location history for a child
+      parameters:
+        - name: childId
+          in: query
+          required: true
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 100
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LocationPoint"
+    post:
+      operationId: recordLocation
+      tags: [locations]
+      summary: Record a new GPS location
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LocationInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LocationPoint"
+
+  /locations/current:
+    get:
+      operationId: getCurrentLocations
+      tags: [locations]
+      summary: Get current live location for all children
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LiveLocation"
+
+  # ─── Geofences ───────────────────────────────────────────────
+  /geofences:
+    get:
+      operationId: listGeofences
+      tags: [geofences]
+      summary: List geofences
+      parameters:
+        - name: childId
+          in: query
+          schema:
+            type: ["integer", "null"]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Geofence"
+    post:
+      operationId: createGeofence
+      tags: [geofences]
+      summary: Create a safe zone geofence
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GeofenceInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Geofence"
+
+  /geofences/{id}:
+    patch:
+      operationId: updateGeofence
+      tags: [geofences]
+      summary: Update geofence
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GeofenceUpdate"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Geofence"
+    delete:
+      operationId: deleteGeofence
+      tags: [geofences]
+      summary: Delete geofence
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ─── Emergency Contacts ──────────────────────────────────────
+  /contacts:
+    get:
+      operationId: listContacts
+      tags: [contacts]
+      summary: List emergency contacts
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Contact"
+    post:
+      operationId: createContact
+      tags: [contacts]
+      summary: Add an emergency contact
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContactInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Contact"
+
+  /contacts/{id}:
+    delete:
+      operationId: deleteContact
+      tags: [contacts]
+      summary: Remove an emergency contact
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ─── Dashboard ───────────────────────────────────────────────
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get overall family safety summary
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /dashboard/ai-scores:
+    get:
+      operationId: getAiScores
+      tags: [dashboard]
+      summary: Get current AI danger scores for all children
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AiScore"
+
+  /dashboard/activity-feed:
+    get:
+      operationId: getActivityFeed
+      tags: [dashboard]
+      summary: Get recent activity timeline
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityEvent"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +556,486 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    # ─── Child ───────────────────────────────────────────────
+    Child:
+      type: object
+      required: [id, name, age, avatarColor, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        age:
+          type: integer
+        avatarColor:
+          type: string
+        photoUrl:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+
+    ChildInput:
+      type: object
+      required: [name, age]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        age:
+          type: integer
+          minimum: 0
+          maximum: 18
+        avatarColor:
+          type: string
+        photoUrl:
+          type: string
+        notes:
+          type: string
+
+    ChildUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+        age:
+          type: integer
+          minimum: 0
+          maximum: 18
+        avatarColor:
+          type: string
+        photoUrl:
+          type: string
+        notes:
+          type: string
+
+    # ─── Device ──────────────────────────────────────────────
+    Device:
+      type: object
+      required: [id, childId, serialNumber, status, batteryLevel, isOnline, createdAt]
+      properties:
+        id:
+          type: integer
+        childId:
+          type: integer
+        serialNumber:
+          type: string
+        status:
+          type: string
+          enum: [active, inactive, tampered, charging]
+        batteryLevel:
+          type: integer
+          minimum: 0
+          maximum: 100
+        isOnline:
+          type: boolean
+        lastHeartbeat:
+          type: ["string", "null"]
+          format: date-time
+        firmwareVersion:
+          type: ["string", "null"]
+        heartRate:
+          type: ["integer", "null"]
+        temperature:
+          type: ["number", "null"]
+        stepCount:
+          type: ["integer", "null"]
+        networkType:
+          type: ["string", "null"]
+          enum: [BLE, LTE-M, NB-IoT, WiFi, null]
+        signalStrength:
+          type: ["integer", "null"]
+        createdAt:
+          type: string
+          format: date-time
+
+    DeviceInput:
+      type: object
+      required: [childId, serialNumber]
+      properties:
+        childId:
+          type: integer
+        serialNumber:
+          type: string
+        firmwareVersion:
+          type: string
+
+    DeviceUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [active, inactive, tampered, charging]
+        batteryLevel:
+          type: integer
+        isOnline:
+          type: boolean
+        heartRate:
+          type: integer
+        temperature:
+          type: number
+        stepCount:
+          type: integer
+        networkType:
+          type: string
+
+    TelemetryInput:
+      type: object
+      required: [latitude, longitude, batteryLevel]
+      properties:
+        latitude:
+          type: number
+        longitude:
+          type: number
+        batteryLevel:
+          type: integer
+        heartRate:
+          type: integer
+        temperature:
+          type: number
+        stepCount:
+          type: integer
+        accelerometerX:
+          type: number
+        accelerometerY:
+          type: number
+        accelerometerZ:
+          type: number
+        isFallDetected:
+          type: boolean
+        isTampered:
+          type: boolean
+        soundLevel:
+          type: number
+        networkType:
+          type: string
+
+    TelemetryResult:
+      type: object
+      required: [dangerScore, alertTriggered]
+      properties:
+        dangerScore:
+          type: number
+          minimum: 0
+          maximum: 100
+        alertTriggered:
+          type: boolean
+        alertType:
+          type: ["string", "null"]
+        message:
+          type: string
+
+    # ─── Alert ───────────────────────────────────────────────
+    Alert:
+      type: object
+      required: [id, childId, type, severity, status, message, latitude, longitude, createdAt]
+      properties:
+        id:
+          type: integer
+        childId:
+          type: integer
+        childName:
+          type: ["string", "null"]
+        type:
+          type: string
+          enum: [sos_manual, fall_detected, geofence_exit, heart_rate_anomaly, tamper_detected, immobility, cry_detected, missing_child, low_battery]
+        severity:
+          type: string
+          enum: [critical, high, medium, low]
+        status:
+          type: string
+          enum: [active, acknowledged, resolved]
+        message:
+          type: string
+        latitude:
+          type: number
+        longitude:
+          type: number
+        dangerScore:
+          type: ["number", "null"]
+        resolvedAt:
+          type: ["string", "null"]
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+
+    AlertInput:
+      type: object
+      required: [childId, type, severity, message, latitude, longitude]
+      properties:
+        childId:
+          type: integer
+        type:
+          type: string
+          enum: [sos_manual, fall_detected, geofence_exit, heart_rate_anomaly, tamper_detected, immobility, cry_detected, missing_child, low_battery]
+        severity:
+          type: string
+          enum: [critical, high, medium, low]
+        message:
+          type: string
+        latitude:
+          type: number
+        longitude:
+          type: number
+        dangerScore:
+          type: number
+
+    AlertUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [active, acknowledged, resolved]
+
+    # ─── Location ────────────────────────────────────────────
+    LocationPoint:
+      type: object
+      required: [id, childId, latitude, longitude, accuracy, recordedAt]
+      properties:
+        id:
+          type: integer
+        childId:
+          type: integer
+        latitude:
+          type: number
+        longitude:
+          type: number
+        accuracy:
+          type: number
+        speed:
+          type: ["number", "null"]
+        heading:
+          type: ["number", "null"]
+        recordedAt:
+          type: string
+          format: date-time
+
+    LocationInput:
+      type: object
+      required: [childId, latitude, longitude]
+      properties:
+        childId:
+          type: integer
+        latitude:
+          type: number
+        longitude:
+          type: number
+        accuracy:
+          type: number
+        speed:
+          type: number
+        heading:
+          type: number
+
+    LiveLocation:
+      type: object
+      required: [childId, childName, latitude, longitude, updatedAt, isInsideGeofence]
+      properties:
+        childId:
+          type: integer
+        childName:
+          type: string
+        avatarColor:
+          type: string
+        latitude:
+          type: number
+        longitude:
+          type: number
+        accuracy:
+          type: number
+        isInsideGeofence:
+          type: boolean
+        geofenceName:
+          type: ["string", "null"]
+        dangerScore:
+          type: number
+        batteryLevel:
+          type: integer
+        updatedAt:
+          type: string
+          format: date-time
+
+    # ─── Geofence ────────────────────────────────────────────
+    Geofence:
+      type: object
+      required: [id, childId, name, latitude, longitude, radiusMeters, isActive, createdAt]
+      properties:
+        id:
+          type: integer
+        childId:
+          type: integer
+        name:
+          type: string
+        latitude:
+          type: number
+        longitude:
+          type: number
+        radiusMeters:
+          type: number
+        color:
+          type: string
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+
+    GeofenceInput:
+      type: object
+      required: [childId, name, latitude, longitude, radiusMeters]
+      properties:
+        childId:
+          type: integer
+        name:
+          type: string
+          minLength: 1
+        latitude:
+          type: number
+        longitude:
+          type: number
+        radiusMeters:
+          type: number
+          minimum: 10
+        color:
+          type: string
+
+    GeofenceUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        latitude:
+          type: number
+        longitude:
+          type: number
+        radiusMeters:
+          type: number
+        color:
+          type: string
+        isActive:
+          type: boolean
+
+    # ─── Contact ─────────────────────────────────────────────
+    Contact:
+      type: object
+      required: [id, name, phone, relationship, isPrimary, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        phone:
+          type: string
+        relationship:
+          type: string
+        isPrimary:
+          type: boolean
+        email:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+
+    ContactInput:
+      type: object
+      required: [name, phone, relationship]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        phone:
+          type: string
+        relationship:
+          type: string
+        isPrimary:
+          type: boolean
+        email:
+          type: string
+
+    # ─── Dashboard ───────────────────────────────────────────
+    DashboardSummary:
+      type: object
+      required: [totalChildren, onlineDevices, activeAlerts, totalAlerts, allSafe, avgDangerScore, batteryLow]
+      properties:
+        totalChildren:
+          type: integer
+        onlineDevices:
+          type: integer
+        activeAlerts:
+          type: integer
+        totalAlerts:
+          type: integer
+        allSafe:
+          type: boolean
+        avgDangerScore:
+          type: number
+        batteryLow:
+          type: integer
+        alertsByType:
+          type: object
+          additionalProperties:
+            type: integer
+        alertsBySeverity:
+          type: object
+          additionalProperties:
+            type: integer
+
+    AiScore:
+      type: object
+      required: [childId, childName, dangerScore, riskLevel, factors, updatedAt]
+      properties:
+        childId:
+          type: integer
+        childName:
+          type: string
+        avatarColor:
+          type: string
+        dangerScore:
+          type: number
+          minimum: 0
+          maximum: 100
+        riskLevel:
+          type: string
+          enum: [safe, low, medium, high, critical]
+        factors:
+          type: array
+          items:
+            type: string
+        heartRate:
+          type: ["integer", "null"]
+        temperature:
+          type: ["number", "null"]
+        isMoving:
+          type: boolean
+        updatedAt:
+          type: string
+          format: date-time
+
+    ActivityEvent:
+      type: object
+      required: [id, childId, childName, eventType, description, createdAt]
+      properties:
+        id:
+          type: integer
+        childId:
+          type: integer
+        childName:
+          type: string
+        avatarColor:
+          type: string
+        eventType:
+          type: string
+          enum: [location_update, alert_triggered, alert_resolved, geofence_enter, geofence_exit, device_online, device_offline, sos_triggered, battery_low]
+        description:
+          type: string
+        severity:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
