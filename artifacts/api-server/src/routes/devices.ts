@@ -65,6 +65,46 @@ router.patch("/devices/:id", async (req, res): Promise<void> => {
   res.json(device);
 });
 
+router.post("/devices/:id/lock", async (req, res): Promise<void> => {
+  const params = GetDeviceParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+  const [device] = await db.update(devicesTable).set({ isLocked: true }).where(eq(devicesTable.id, params.data.id)).returning();
+  if (!device) {
+    res.status(404).json({ error: "Device not found" });
+    return;
+  }
+  await db.insert(activityTable).values({
+    childId: device.childId,
+    eventType: "device_offline",
+    description: "Bracelet verrouillé à distance",
+    severity: "medium",
+  });
+  res.json(device);
+});
+
+router.post("/devices/:id/unlock", async (req, res): Promise<void> => {
+  const params = GetDeviceParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+  const [device] = await db.update(devicesTable).set({ isLocked: false }).where(eq(devicesTable.id, params.data.id)).returning();
+  if (!device) {
+    res.status(404).json({ error: "Device not found" });
+    return;
+  }
+  await db.insert(activityTable).values({
+    childId: device.childId,
+    eventType: "device_online",
+    description: "Bracelet déverrouillé",
+    severity: null,
+  });
+  res.json(device);
+});
+
 router.post("/devices/:id/telemetry", async (req, res): Promise<void> => {
   const params = PushTelemetryParams.safeParse(req.params);
   if (!params.success) {
@@ -159,10 +199,14 @@ router.post("/devices/:id/telemetry", async (req, res): Promise<void> => {
     speed: 0,
   });
 
+  // Re-fetch device to get current isLocked status
+  const [updatedDevice] = await db.select().from(devicesTable).where(eq(devicesTable.id, params.data.id));
+
   res.json({
     dangerScore,
     alertTriggered,
     alertType,
+    isLocked: updatedDevice?.isLocked ?? false,
     message: alertTriggered ? `Alerte déclenchée: ${alertType}` : "Télémétrie reçue",
   });
 });

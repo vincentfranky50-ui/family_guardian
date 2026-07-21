@@ -33,5 +33,6 @@ export interface Device {
   networkType?: DeviceNetworkType;
   /** @nullable */
   signalStrength?: number | null;
+  isLocked?: boolean;
   createdAt: Date;
 }

@@ -95,6 +95,7 @@ export interface Device {
   networkType?: DeviceNetworkType;
   /** @nullable */
   signalStrength?: number | null;
+  isLocked?: boolean;
   createdAt: string;
 }
 
@@ -147,6 +148,7 @@ export interface TelemetryResult {
      */
   dangerScore: number;
   alertTriggered: boolean;
+  isLocked: boolean;
   /** @nullable */
   alertType?: string | null;
   message?: string;

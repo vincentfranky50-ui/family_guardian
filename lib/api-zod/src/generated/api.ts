@@ -129,6 +129,7 @@ export const ListDevicesResponseItem = zod.object({
   "stepCount": zod.number().nullish(),
   "networkType": zod.union([zod.literal('BLE'),zod.literal('LTE-M'),zod.literal('NB-IoT'),zod.literal('WiFi'),zod.literal(null)]).nullish(),
   "signalStrength": zod.number().nullish(),
+  "isLocked": zod.boolean().optional(),
   "createdAt": zod.coerce.date()
 })
 export const ListDevicesResponse = zod.array(ListDevicesResponseItem)
@@ -170,6 +171,7 @@ export const GetDeviceResponse = zod.object({
   "stepCount": zod.number().nullish(),
   "networkType": zod.union([zod.literal('BLE'),zod.literal('LTE-M'),zod.literal('NB-IoT'),zod.literal('WiFi'),zod.literal(null)]).nullish(),
   "signalStrength": zod.number().nullish(),
+  "isLocked": zod.boolean().optional(),
   "createdAt": zod.coerce.date()
 })
 
@@ -210,6 +212,69 @@ export const UpdateDeviceResponse = zod.object({
   "stepCount": zod.number().nullish(),
   "networkType": zod.union([zod.literal('BLE'),zod.literal('LTE-M'),zod.literal('NB-IoT'),zod.literal('WiFi'),zod.literal(null)]).nullish(),
   "signalStrength": zod.number().nullish(),
+  "isLocked": zod.boolean().optional(),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Lock the bracelet remotely
+ */
+export const LockDeviceParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const lockDeviceResponseBatteryLevelMin = 0;
+export const lockDeviceResponseBatteryLevelMax = 100;
+
+
+
+export const LockDeviceResponse = zod.object({
+  "id": zod.number(),
+  "childId": zod.number(),
+  "serialNumber": zod.string(),
+  "status": zod.enum(['active', 'inactive', 'tampered', 'charging']),
+  "batteryLevel": zod.number().min(lockDeviceResponseBatteryLevelMin).max(lockDeviceResponseBatteryLevelMax),
+  "isOnline": zod.boolean(),
+  "lastHeartbeat": zod.coerce.date().nullish(),
+  "firmwareVersion": zod.string().nullish(),
+  "heartRate": zod.number().nullish(),
+  "temperature": zod.number().nullish(),
+  "stepCount": zod.number().nullish(),
+  "networkType": zod.union([zod.literal('BLE'),zod.literal('LTE-M'),zod.literal('NB-IoT'),zod.literal('WiFi'),zod.literal(null)]).nullish(),
+  "signalStrength": zod.number().nullish(),
+  "isLocked": zod.boolean().optional(),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Unlock the bracelet remotely
+ */
+export const UnlockDeviceParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const unlockDeviceResponseBatteryLevelMin = 0;
+export const unlockDeviceResponseBatteryLevelMax = 100;
+
+
+
+export const UnlockDeviceResponse = zod.object({
+  "id": zod.number(),
+  "childId": zod.number(),
+  "serialNumber": zod.string(),
+  "status": zod.enum(['active', 'inactive', 'tampered', 'charging']),
+  "batteryLevel": zod.number().min(unlockDeviceResponseBatteryLevelMin).max(unlockDeviceResponseBatteryLevelMax),
+  "isOnline": zod.boolean(),
+  "lastHeartbeat": zod.coerce.date().nullish(),
+  "firmwareVersion": zod.string().nullish(),
+  "heartRate": zod.number().nullish(),
+  "temperature": zod.number().nullish(),
+  "stepCount": zod.number().nullish(),
+  "networkType": zod.union([zod.literal('BLE'),zod.literal('LTE-M'),zod.literal('NB-IoT'),zod.literal('WiFi'),zod.literal(null)]).nullish(),
+  "signalStrength": zod.number().nullish(),
+  "isLocked": zod.boolean().optional(),
   "createdAt": zod.coerce.date()
 })
 
@@ -245,6 +310,7 @@ export const pushTelemetryResponseDangerScoreMax = 100;
 export const PushTelemetryResponse = zod.object({
   "dangerScore": zod.number().min(pushTelemetryResponseDangerScoreMin).max(pushTelemetryResponseDangerScoreMax),
   "alertTriggered": zod.boolean(),
+  "isLocked": zod.boolean(),
   "alertType": zod.string().nullish(),
   "message": zod.string().optional()
 })

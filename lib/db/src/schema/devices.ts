@@ -17,6 +17,7 @@ export const devicesTable = pgTable("devices", {
   stepCount: integer("step_count"),
   networkType: text("network_type"),
   signalStrength: integer("signal_strength"),
+  isLocked: boolean("is_locked").notNull().default(false),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

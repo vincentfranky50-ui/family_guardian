@@ -13,6 +13,7 @@ export interface TelemetryResult {
      */
   dangerScore: number;
   alertTriggered: boolean;
+  isLocked: boolean;
   /** @nullable */
   alertType?: string | null;
   message?: string;

@@ -201,6 +201,44 @@ paths:
               schema:
                 $ref: "#/components/schemas/Device"
 
+  /devices/{id}/lock:
+    post:
+      operationId: lockDevice
+      tags: [devices]
+      summary: Lock the bracelet remotely
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Device"
+
+  /devices/{id}/unlock:
+    post:
+      operationId: unlockDevice
+      tags: [devices]
+      summary: Unlock the bracelet remotely
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Device"
+
   /devices/{id}/telemetry:
     post:
       operationId: pushTelemetry
@@ -650,6 +688,8 @@ components:
           enum: [BLE, LTE-M, NB-IoT, WiFi, null]
         signalStrength:
           type: ["integer", "null"]
+        isLocked:
+          type: boolean
         createdAt:
           type: string
           format: date-time
@@ -717,13 +757,15 @@ components:
 
     TelemetryResult:
       type: object
-      required: [dangerScore, alertTriggered]
+      required: [dangerScore, alertTriggered, isLocked]
       properties:
         dangerScore:
           type: number
           minimum: 0
           maximum: 100
         alertTriggered:
+          type: boolean
+        isLocked:
           type: boolean
         alertType:
           type: ["string", "null"]

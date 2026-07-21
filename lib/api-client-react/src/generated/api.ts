@@ -802,6 +802,146 @@ export const useUpdateDevice = <TError = ErrorType<unknown>,
       return useMutation(getUpdateDeviceMutationOptions(options));
     }
 
+export const getLockDeviceUrl = (id: number,) => {
+
+
+
+
+  return `/api/devices/${id}/lock`
+}
+
+/**
+ * @summary Lock the bracelet remotely
+ */
+export const lockDevice = async (id: number, options?: RequestInit): Promise<Device> => {
+
+  return customFetch<Device>(getLockDeviceUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+export const getLockDeviceMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof lockDevice>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof lockDevice>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['lockDevice'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof lockDevice>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  lockDevice(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type LockDeviceMutationResult = NonNullable<Awaited<ReturnType<typeof lockDevice>>>
+
+    export type LockDeviceMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Lock the bracelet remotely
+ */
+export const useLockDevice = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof lockDevice>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof lockDevice>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getLockDeviceMutationOptions(options));
+    }
+
+export const getUnlockDeviceUrl = (id: number,) => {
+
+
+
+
+  return `/api/devices/${id}/unlock`
+}
+
+/**
+ * @summary Unlock the bracelet remotely
+ */
+export const unlockDevice = async (id: number, options?: RequestInit): Promise<Device> => {
+
+  return customFetch<Device>(getUnlockDeviceUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+export const getUnlockDeviceMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof unlockDevice>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof unlockDevice>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['unlockDevice'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof unlockDevice>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  unlockDevice(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UnlockDeviceMutationResult = NonNullable<Awaited<ReturnType<typeof unlockDevice>>>
+
+    export type UnlockDeviceMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Unlock the bracelet remotely
+ */
+export const useUnlockDevice = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof unlockDevice>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof unlockDevice>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getUnlockDeviceMutationOptions(options));
+    }
+
 export const getPushTelemetryUrl = (id: number,) => {
 
 
